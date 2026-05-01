@@ -1,0 +1,1682 @@
+<!DOCTYPE html>
+<!-- saved from url=(0049)file:///C:/Users/angel/Downloads/geodebate_1.html -->
+<html lang="es"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GeoDebate – Geografía 4º ESO</title>
+<link href="./GeoDebate – Geografía 4º ESO_files/css2" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0f1e;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --accent: #00e5ff;
+    --accent2: #ff6b35;
+    --accent3: #7c3aed;
+    --success: #10b981;
+    --error: #ef4444;
+    --warn: #f59e0b;
+    --text: #e2e8f0;
+    --text-dim: #64748b;
+    --border: #1e293b;
+    --glow: 0 0 20px rgba(0,229,255,0.3);
+    --glow-soft: 0 0 40px rgba(0,229,255,0.1);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(ellipse at 20% 10%, rgba(124,58,237,0.12) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(0,229,255,0.08) 0%, transparent 50%);
+  }
+
+  /* STARS BACKGROUND */
+  #stars {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    overflow: hidden;
+  }
+  .star {
+    position: absolute; background: white; border-radius: 50%;
+    animation: twinkle var(--d) ease-in-out infinite alternate;
+  }
+  @keyframes twinkle { from { opacity: 0.1; } to { opacity: 0.9; } }
+
+  /* LAYOUT */
+  #app {
+    position: relative; z-index: 1;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 20px 16px 60px;
+    min-height: 100vh;
+  }
+
+  /* SCREEN SYSTEM */
+  .screen { display: none; animation: fadeIn 0.4s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* HEADER / TOP BAR */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 0 24px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 24px;
+  }
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.4rem; font-weight: 800;
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .stats-bar {
+    display: flex; gap: 16px; align-items: center;
+    font-family: 'Syne', sans-serif; font-size: 0.85rem; font-weight: 600;
+  }
+  .stat-item { display: flex; align-items: center; gap: 6px; }
+  .stat-icon { font-size: 1rem; }
+  .stat-val { color: var(--accent); }
+
+  /* HOME SCREEN */
+  .hero {
+    text-align: center;
+    padding: 40px 0 32px;
+  }
+  .planet-emoji {
+    font-size: 5rem;
+    display: block;
+    animation: float 4s ease-in-out infinite;
+    filter: drop-shadow(0 0 20px rgba(0,229,255,0.4));
+  }
+  @keyframes float {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.8rem, 5vw, 2.6rem);
+    font-weight: 800;
+    line-height: 1.1;
+    margin: 20px 0 10px;
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero p { color: var(--text-dim); font-size: 1rem; margin-bottom: 32px; }
+
+  .module-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .module-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 16px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .module-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--c1), var(--c2));
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  .module-card:hover { transform: translateY(-3px); border-color: var(--accent); box-shadow: var(--glow-soft); }
+  .module-card:hover::before { opacity: 0.06; }
+  .module-card .m-icon { font-size: 2rem; display: block; margin-bottom: 10px; }
+  .module-card .m-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700; font-size: 0.9rem; color: var(--text);
+    display: block; margin-bottom: 4px;
+  }
+  .module-card .m-count {
+    font-size: 0.75rem; color: var(--text-dim);
+  }
+  .module-card .m-diff {
+    position: absolute; top: 12px; right: 12px;
+    font-size: 0.65rem; font-weight: 600;
+    padding: 3px 8px; border-radius: 20px;
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .diff-easy { background: rgba(16,185,129,0.15); color: var(--success); }
+  .diff-med { background: rgba(245,158,11,0.15); color: var(--warn); }
+  .diff-hard { background: rgba(239,68,68,0.15); color: var(--error); }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 14px 28px;
+    border: none; border-radius: 12px;
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem; font-weight: 700;
+    cursor: pointer; transition: all 0.2s ease;
+    text-decoration: none;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #0099cc);
+    color: #0a0f1e;
+    box-shadow: 0 4px 20px rgba(0,229,255,0.3);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 28px rgba(0,229,255,0.45); }
+  .btn-secondary {
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-full { width: 100%; }
+
+  /* LEADERBOARD / MEDALS */
+  .medals-row {
+    display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 24px;
+  }
+  .medal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    display: flex; align-items: center; gap: 8px;
+    font-size: 0.85rem;
+    flex: 1;
+  }
+  .medal.earned { border-color: var(--warn); background: rgba(245,158,11,0.08); }
+  .medal-icon { font-size: 1.4rem; }
+  .medal-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.8rem; display: block; }
+  .medal-desc { color: var(--text-dim); font-size: 0.7rem; }
+
+  /* QUIZ SCREEN */
+  .quiz-header {
+    margin-bottom: 24px;
+  }
+  .quiz-meta {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 12px;
+  }
+  .quiz-topic {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.8rem; font-weight: 600;
+    color: var(--accent); text-transform: uppercase; letter-spacing: 1px;
+  }
+  .quiz-counter {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.85rem; color: var(--text-dim);
+  }
+
+  /* PROGRESS BAR */
+  .progress-track {
+    height: 6px; background: var(--surface2); border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; border-radius: 99px;
+    background: linear-gradient(90deg, var(--accent3), var(--accent));
+    transition: width 0.5s cubic-bezier(.4,0,.2,1);
+  }
+
+  /* QUESTION CARD */
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px 24px;
+    margin-bottom: 20px;
+    position: relative;
+  }
+  .q-type-badge {
+    display: inline-block;
+    font-size: 0.7rem; font-weight: 600;
+    padding: 4px 12px; border-radius: 99px;
+    margin-bottom: 16px;
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .badge-mc { background: rgba(124,58,237,0.2); color: #a78bfa; }
+  .badge-tf { background: rgba(0,229,255,0.15); color: var(--accent); }
+  .badge-match { background: rgba(255,107,53,0.15); color: var(--accent2); }
+  .badge-order { background: rgba(16,185,129,0.15); color: var(--success); }
+  .badge-short { background: rgba(245,158,11,0.15); color: var(--warn); }
+
+  .q-text {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1rem, 3vw, 1.2rem);
+    font-weight: 600;
+    line-height: 1.5;
+    margin-bottom: 8px;
+  }
+  .q-emoji { font-size: 1.5rem; margin-right: 8px; }
+  .q-hint { font-size: 0.82rem; color: var(--text-dim); margin-bottom: 20px; }
+
+  /* OPTIONS */
+  .options-grid { display: grid; gap: 10px; }
+  .option-btn {
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex; align-items: center; gap: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem; color: var(--text);
+  }
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--accent); color: var(--accent);
+    background: rgba(0,229,255,0.05);
+  }
+  .option-btn.correct {
+    border-color: var(--success); background: rgba(16,185,129,0.1);
+    color: var(--success);
+  }
+  .option-btn.wrong {
+    border-color: var(--error); background: rgba(239,68,68,0.1);
+    color: var(--error);
+  }
+  .option-btn:disabled { cursor: default; }
+  .option-letter {
+    width: 28px; height: 28px; min-width: 28px;
+    border-radius: 8px;
+    background: var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.75rem; font-weight: 700;
+    color: var(--text-dim);
+    transition: all 0.2s;
+  }
+  .option-btn.correct .option-letter { background: var(--success); color: white; }
+  .option-btn.wrong .option-letter { background: var(--error); color: white; }
+
+  /* TRUE / FALSE */
+  .tf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .tf-btn {
+    padding: 20px;
+    border-radius: 16px;
+    border: 2px solid var(--border);
+    background: var(--surface2);
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem; font-weight: 700;
+    cursor: pointer; transition: all 0.2s;
+    text-align: center; color: var(--text);
+  }
+  .tf-btn:hover:not(:disabled) { transform: scale(1.03); }
+  .tf-btn.true-btn:hover:not(:disabled) { border-color: var(--success); color: var(--success); background: rgba(16,185,129,0.1); }
+  .tf-btn.false-btn:hover:not(:disabled) { border-color: var(--error); color: var(--error); background: rgba(239,68,68,0.1); }
+  .tf-btn.correct { border-color: var(--success); background: rgba(16,185,129,0.15); color: var(--success); }
+  .tf-btn.wrong { border-color: var(--error); background: rgba(239,68,68,0.15); color: var(--error); }
+
+  /* FEEDBACK */
+  .feedback-box {
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-top: 16px;
+    display: none;
+    animation: slideUp 0.3s ease;
+  }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .feedback-box.correct-fb { background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.3); }
+  .feedback-box.wrong-fb { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.25); }
+  .feedback-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.95rem; font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .feedback-box.correct-fb .feedback-title { color: var(--success); }
+  .feedback-box.wrong-fb .feedback-title { color: var(--error); }
+  .feedback-text { font-size: 0.85rem; color: var(--text); line-height: 1.6; }
+
+  /* NEXT BTN */
+  .next-area { margin-top: 20px; text-align: center; }
+
+  /* SCORE SCREEN */
+  .score-hero {
+    text-align: center; padding: 32px 0;
+  }
+  .score-ring {
+    width: 140px; height: 140px;
+    border-radius: 50%;
+    border: 4px solid var(--surface2);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    margin: 0 auto 24px;
+    position: relative;
+  }
+  .score-ring::before {
+    content: '';
+    position: absolute; inset: -4px;
+    border-radius: 50%;
+    border: 4px solid transparent;
+    border-top-color: var(--accent);
+    border-right-color: var(--accent);
+    transition: all 1s;
+  }
+  .score-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.8rem; font-weight: 800;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .score-total { font-size: 0.85rem; color: var(--text-dim); }
+  .score-msg {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.5rem; font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .score-sub { color: var(--text-dim); font-size: 0.95rem; margin-bottom: 28px; }
+
+  .score-breakdown {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px; margin-bottom: 28px;
+  }
+  .breakdown-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px; padding: 16px 12px;
+    text-align: center;
+  }
+  .bd-icon { font-size: 1.5rem; display: block; margin-bottom: 6px; }
+  .bd-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.4rem; font-weight: 800; display: block;
+  }
+  .bd-label { font-size: 0.72rem; color: var(--text-dim); }
+
+  .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* STREAK COUNTER */
+  .streak-toast {
+    position: fixed; top: 20px; right: 20px; z-index: 100;
+    background: var(--surface);
+    border: 1px solid var(--warn);
+    border-radius: 12px; padding: 12px 16px;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.9rem; font-weight: 700;
+    color: var(--warn);
+    display: flex; align-items: center; gap: 8px;
+    transform: translateX(120%); transition: transform 0.3s ease;
+    box-shadow: 0 4px 20px rgba(245,158,11,0.2);
+  }
+  .streak-toast.show { transform: translateX(0); }
+
+  /* LIVES */
+  .lives-display {
+    display: flex; gap: 6px;
+  }
+  .life { font-size: 1.1rem; transition: all 0.3s; }
+  .life.lost { opacity: 0.2; filter: grayscale(1); }
+
+  /* MATCH QUESTION */
+  .match-container { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .match-col { display: flex; flex-direction: column; gap: 8px; }
+  .match-item {
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: 10px; padding: 12px 14px;
+    font-size: 0.85rem; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .match-item.selected { border-color: var(--accent); background: rgba(0,229,255,0.08); color: var(--accent); }
+  .match-item.matched { border-color: var(--success); background: rgba(16,185,129,0.1); color: var(--success); pointer-events: none; }
+  .match-item.wrong-match { border-color: var(--error); background: rgba(239,68,68,0.1); color: var(--error); }
+
+  /* ORDER QUESTION */
+  .order-list { display: flex; flex-direction: column; gap: 8px; }
+  .order-item {
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: 10px; padding: 12px 16px;
+    font-size: 0.9rem; cursor: grab;
+    display: flex; align-items: center; gap: 12px;
+    transition: all 0.2s;
+  }
+  .order-item:hover { border-color: var(--accent3); }
+  .order-item.dragging { opacity: 0.4; }
+  .order-handle { color: var(--text-dim); font-size: 1.1rem; }
+  .order-check-btn { margin-top: 14px; }
+
+  /* SHORT ANSWER */
+  .short-input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem; color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .short-input:focus { border-color: var(--accent); }
+  .short-input::placeholder { color: var(--text-dim); }
+  .short-submit { margin-top: 12px; }
+
+  /* MODULE SELECT overlay feel */
+  .back-btn {
+    display: flex; align-items: center; gap: 8px;
+    background: none; border: none; cursor: pointer;
+    color: var(--text-dim); font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem; padding: 0; margin-bottom: 20px;
+    transition: color 0.2s;
+  }
+  .back-btn:hover { color: var(--text); }
+
+  /* ANIMATIONS */
+  @keyframes bounce { 0%,100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+  .animate-bounce { animation: bounce 0.4s ease; }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+  .animate-shake { animation: shake 0.4s ease; }
+  @keyframes confetti-fall {
+    0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(80px) rotate(360deg); opacity: 0; }
+  }
+
+  /* MISC */
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem; font-weight: 700;
+    color: var(--text-dim); text-transform: uppercase;
+    letter-spacing: 1px; margin-bottom: 14px;
+  }
+  .divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+  /* RESPONSIVE */
+  @media (max-width: 480px) {
+    .module-grid { grid-template-columns: 1fr; }
+    .score-breakdown { grid-template-columns: 1fr 1fr; }
+    .action-row { grid-template-columns: 1fr; }
+    .match-container { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div id="stars"><div class="star" style="width: 1.46771px; height: 1.46771px; top: 68.9524%; left: 48.0374%; --d: 2.1s; animation-delay: 2.8s;"></div><div class="star" style="width: 1.77364px; height: 1.77364px; top: 31.8486%; left: 84.6692%; --d: 2.8s; animation-delay: 1.8s;"></div><div class="star" style="width: 2.01343px; height: 2.01343px; top: 57.7577%; left: 93.8529%; --d: 1.6s; animation-delay: 1.8s;"></div><div class="star" style="width: 2.47774px; height: 2.47774px; top: 65.3377%; left: 59.5413%; --d: 3.9s; animation-delay: 0.2s;"></div><div class="star" style="width: 1.47564px; height: 1.47564px; top: 59.4458%; left: 62.0034%; --d: 1.2s; animation-delay: 2.3s;"></div><div class="star" style="width: 0.905818px; height: 0.905818px; top: 80.8242%; left: 36.4066%; --d: 1.6s; animation-delay: 1s;"></div><div class="star" style="width: 1.94677px; height: 1.94677px; top: 74.1004%; left: 15.8233%; --d: 3.7s; animation-delay: 0.5s;"></div><div class="star" style="width: 2.69994px; height: 2.69994px; top: 18.2104%; left: 12.0904%; --d: 2.9s; animation-delay: 2s;"></div><div class="star" style="width: 1.98115px; height: 1.98115px; top: 99.1466%; left: 77.1148%; --d: 2.8s; animation-delay: 2.6s;"></div><div class="star" style="width: 1.13494px; height: 1.13494px; top: 12.3441%; left: 60.3032%; --d: 1.8s; animation-delay: 0.2s;"></div><div class="star" style="width: 2.71px; height: 2.71px; top: 55.3054%; left: 92.6979%; --d: 3.1s; animation-delay: 2.2s;"></div><div class="star" style="width: 2.80197px; height: 2.80197px; top: 94.3822%; left: 38.0607%; --d: 1.8s; animation-delay: 1s;"></div><div class="star" style="width: 1.40671px; height: 1.40671px; top: 12.2337%; left: 8.38825%; --d: 2.8s; animation-delay: 1.7s;"></div><div class="star" style="width: 2.29933px; height: 2.29933px; top: 18.2361%; left: 65.5181%; --d: 3.5s; animation-delay: 1.3s;"></div><div class="star" style="width: 2.1598px; height: 2.1598px; top: 8.11744%; left: 81.0102%; --d: 2.7s; animation-delay: 2s;"></div><div class="star" style="width: 0.534139px; height: 0.534139px; top: 42.774%; left: 63.7831%; --d: 3.3s; animation-delay: 0.2s;"></div><div class="star" style="width: 1.18615px; height: 1.18615px; top: 45.7473%; left: 68.9288%; --d: 1.7s; animation-delay: 1.7s;"></div><div class="star" style="width: 1.58328px; height: 1.58328px; top: 72.5441%; left: 89.724%; --d: 3.9s; animation-delay: 2.7s;"></div><div class="star" style="width: 0.942178px; height: 0.942178px; top: 64.9454%; left: 91.7081%; --d: 1.7s; animation-delay: 2.1s;"></div><div class="star" style="width: 0.571359px; height: 0.571359px; top: 18.9919%; left: 27.4386%; --d: 1.2s; animation-delay: 1.5s;"></div><div class="star" style="width: 1.91212px; height: 1.91212px; top: 17.8686%; left: 40.1007%; --d: 3.3s; animation-delay: 0s;"></div><div class="star" style="width: 2.70625px; height: 2.70625px; top: 17.5825%; left: 44.2408%; --d: 2.2s; animation-delay: 2.2s;"></div><div class="star" style="width: 2.75947px; height: 2.75947px; top: 70.0912%; left: 60.5965%; --d: 2.1s; animation-delay: 1.9s;"></div><div class="star" style="width: 1.89344px; height: 1.89344px; top: 19.9091%; left: 92.6546%; --d: 3.1s; animation-delay: 2.4s;"></div><div class="star" style="width: 2.93672px; height: 2.93672px; top: 53.8959%; left: 68.0362%; --d: 1.6s; animation-delay: 1.8s;"></div><div class="star" style="width: 1.52536px; height: 1.52536px; top: 21.9203%; left: 16.9421%; --d: 2.5s; animation-delay: 2s;"></div><div class="star" style="width: 2.4682px; height: 2.4682px; top: 54.924%; left: 23.2395%; --d: 2.0s; animation-delay: 1s;"></div><div class="star" style="width: 1.16998px; height: 1.16998px; top: 16.6564%; left: 98.3735%; --d: 2.8s; animation-delay: 2.8s;"></div><div class="star" style="width: 1.91745px; height: 1.91745px; top: 24.504%; left: 91.2744%; --d: 2.8s; animation-delay: 1s;"></div><div class="star" style="width: 2.91888px; height: 2.91888px; top: 86.9773%; left: 89.467%; --d: 2.2s; animation-delay: 1.2s;"></div><div class="star" style="width: 1.95295px; height: 1.95295px; top: 23.7795%; left: 9.87162%; --d: 2.7s; animation-delay: 0.6s;"></div><div class="star" style="width: 1.74967px; height: 1.74967px; top: 26.08%; left: 27.4555%; --d: 2.4s; animation-delay: 2.1s;"></div><div class="star" style="width: 1.51021px; height: 1.51021px; top: 85.4993%; left: 35.7507%; --d: 1.5s; animation-delay: 2.2s;"></div><div class="star" style="width: 1.04697px; height: 1.04697px; top: 74.6376%; left: 86.9898%; --d: 1.0s; animation-delay: 0.9s;"></div><div class="star" style="width: 0.643881px; height: 0.643881px; top: 60.343%; left: 32.7963%; --d: 3.4s; animation-delay: 2.3s;"></div><div class="star" style="width: 2.56416px; height: 2.56416px; top: 40.7829%; left: 46.9566%; --d: 2.5s; animation-delay: 0.6s;"></div><div class="star" style="width: 1.09078px; height: 1.09078px; top: 80.1539%; left: 65.9008%; --d: 2.1s; animation-delay: 2.1s;"></div><div class="star" style="width: 2.94921px; height: 2.94921px; top: 89.6737%; left: 61.7926%; --d: 2.6s; animation-delay: 2.2s;"></div><div class="star" style="width: 1.97528px; height: 1.97528px; top: 82.6898%; left: 17.3827%; --d: 1.6s; animation-delay: 1.1s;"></div><div class="star" style="width: 2.57386px; height: 2.57386px; top: 3.01914%; left: 26.4633%; --d: 2.0s; animation-delay: 1.3s;"></div><div class="star" style="width: 2.84332px; height: 2.84332px; top: 69.6683%; left: 61.9421%; --d: 1.6s; animation-delay: 1s;"></div><div class="star" style="width: 1.73862px; height: 1.73862px; top: 98.2433%; left: 4.67677%; --d: 2.7s; animation-delay: 1s;"></div><div class="star" style="width: 0.545092px; height: 0.545092px; top: 18.7947%; left: 21.2653%; --d: 3.0s; animation-delay: 1.5s;"></div><div class="star" style="width: 1.42166px; height: 1.42166px; top: 10.5054%; left: 26.4966%; --d: 2.4s; animation-delay: 2.4s;"></div><div class="star" style="width: 0.649879px; height: 0.649879px; top: 68.8706%; left: 8.70102%; --d: 2.0s; animation-delay: 0.6s;"></div><div class="star" style="width: 2.7803px; height: 2.7803px; top: 30.2019%; left: 10.3104%; --d: 3.1s; animation-delay: 1.9s;"></div><div class="star" style="width: 2.3094px; height: 2.3094px; top: 31.8087%; left: 5.99013%; --d: 2.2s; animation-delay: 1.6s;"></div><div class="star" style="width: 1.61423px; height: 1.61423px; top: 76.6315%; left: 6.40345%; --d: 1.3s; animation-delay: 2.8s;"></div><div class="star" style="width: 1.73704px; height: 1.73704px; top: 50.5667%; left: 16.6051%; --d: 2.2s; animation-delay: 2.9s;"></div><div class="star" style="width: 2.87877px; height: 2.87877px; top: 53.7216%; left: 62.0057%; --d: 2.2s; animation-delay: 2.9s;"></div><div class="star" style="width: 1.67832px; height: 1.67832px; top: 10.9726%; left: 23.1151%; --d: 1.7s; animation-delay: 0.9s;"></div><div class="star" style="width: 1.83635px; height: 1.83635px; top: 9.96037%; left: 17.6401%; --d: 3.9s; animation-delay: 1.6s;"></div><div class="star" style="width: 1.5732px; height: 1.5732px; top: 3.3432%; left: 33.1306%; --d: 1.6s; animation-delay: 0.3s;"></div><div class="star" style="width: 2.7793px; height: 2.7793px; top: 79.3973%; left: 48.2678%; --d: 2.1s; animation-delay: 0.6s;"></div><div class="star" style="width: 2.59431px; height: 2.59431px; top: 82.8429%; left: 22.2538%; --d: 3.9s; animation-delay: 1.7s;"></div><div class="star" style="width: 1.14451px; height: 1.14451px; top: 80.2286%; left: 56.342%; --d: 3.0s; animation-delay: 0.3s;"></div><div class="star" style="width: 1.59838px; height: 1.59838px; top: 46.9418%; left: 39.6521%; --d: 3.4s; animation-delay: 1.6s;"></div><div class="star" style="width: 2.13037px; height: 2.13037px; top: 88.5298%; left: 14.4707%; --d: 3.0s; animation-delay: 0.5s;"></div><div class="star" style="width: 2.28125px; height: 2.28125px; top: 51.9306%; left: 47.5383%; --d: 1.4s; animation-delay: 2.8s;"></div><div class="star" style="width: 1.14926px; height: 1.14926px; top: 79.7909%; left: 78.4894%; --d: 2.7s; animation-delay: 0.9s;"></div><div class="star" style="width: 1.72945px; height: 1.72945px; top: 26.5766%; left: 30.537%; --d: 1.9s; animation-delay: 2s;"></div><div class="star" style="width: 2.13563px; height: 2.13563px; top: 74.7692%; left: 55.5278%; --d: 2.2s; animation-delay: 2.7s;"></div><div class="star" style="width: 1.25976px; height: 1.25976px; top: 10.5227%; left: 3.94629%; --d: 4.0s; animation-delay: 1.4s;"></div><div class="star" style="width: 2.10227px; height: 2.10227px; top: 95.4594%; left: 19.8656%; --d: 1.2s; animation-delay: 2.6s;"></div><div class="star" style="width: 1.79045px; height: 1.79045px; top: 52.4986%; left: 73.4267%; --d: 2.8s; animation-delay: 0.3s;"></div><div class="star" style="width: 2.80266px; height: 2.80266px; top: 83.9956%; left: 25.776%; --d: 1.5s; animation-delay: 0.9s;"></div><div class="star" style="width: 1.89066px; height: 1.89066px; top: 49.1509%; left: 95.0078%; --d: 3.2s; animation-delay: 0.6s;"></div><div class="star" style="width: 1.48093px; height: 1.48093px; top: 31.9053%; left: 75.498%; --d: 1.7s; animation-delay: 0.5s;"></div><div class="star" style="width: 1.3036px; height: 1.3036px; top: 55.538%; left: 29.3341%; --d: 3.4s; animation-delay: 2.6s;"></div><div class="star" style="width: 2.27925px; height: 2.27925px; top: 88.462%; left: 53.4002%; --d: 2.3s; animation-delay: 1.1s;"></div><div class="star" style="width: 2.56259px; height: 2.56259px; top: 95.0048%; left: 95.8882%; --d: 2.7s; animation-delay: 1.5s;"></div><div class="star" style="width: 1.30385px; height: 1.30385px; top: 96.9126%; left: 44.8026%; --d: 1.7s; animation-delay: 2.9s;"></div><div class="star" style="width: 1.35057px; height: 1.35057px; top: 29.6338%; left: 78.9087%; --d: 2.8s; animation-delay: 2.3s;"></div><div class="star" style="width: 1.71988px; height: 1.71988px; top: 97.4057%; left: 20.4341%; --d: 2.9s; animation-delay: 2s;"></div><div class="star" style="width: 0.574306px; height: 0.574306px; top: 73.8168%; left: 39.1173%; --d: 3.1s; animation-delay: 0.4s;"></div><div class="star" style="width: 1.64502px; height: 1.64502px; top: 24.3875%; left: 8.33589%; --d: 1.0s; animation-delay: 1.4s;"></div><div class="star" style="width: 2.52051px; height: 2.52051px; top: 50.1002%; left: 86.6696%; --d: 3.9s; animation-delay: 0.6s;"></div><div class="star" style="width: 2.75449px; height: 2.75449px; top: 62.0938%; left: 92.4877%; --d: 2.0s; animation-delay: 2.8s;"></div><div class="star" style="width: 2.0555px; height: 2.0555px; top: 41.8335%; left: 6.51608%; --d: 1.9s; animation-delay: 2.8s;"></div><div class="star" style="width: 0.951257px; height: 0.951257px; top: 10.5401%; left: 24.5063%; --d: 3.7s; animation-delay: 0.2s;"></div></div>
+
+<div id="app">
+
+  <!-- HOME SCREEN -->
+  <div id="screen-home" class="screen active">
+    <div class="topbar">
+      <div class="logo">🌍 GeoDebate</div>
+      <div class="stats-bar">
+        <div class="stat-item">
+          <span class="stat-icon">⚡</span>
+          <span class="stat-val" id="home-streak">0</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-icon">🏆</span>
+          <span class="stat-val" id="home-total-pts">0</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero">
+      <span class="planet-emoji">🌏</span>
+      <h1>¡Estudia la <span>Tierra</span> sin aburrirte!</h1>
+      <p>Geografía 4º ESO · Elige un módulo y demuestra lo que sabes</p>
+    </div>
+
+    <div class="section-title">Módulos de estudio</div>
+    <div class="module-grid" id="module-grid">
+    <div class="module-card" onclick="startModule(&#39;universe&#39;)" style="--c1:#7c3aed;--c2:#4f46e5">
+      <span class="m-icon">🌌</span>
+      <span class="m-title">El Universo y el Sistema Solar</span>
+      <span class="m-count">8 preguntas</span>
+      <span class="m-diff diff-easy">Fácil</span>
+    </div>
+  
+    <div class="module-card" onclick="startModule(&#39;rotation&#39;)" style="--c1:#00e5ff;--c2:#0099cc">
+      <span class="m-icon">🔄</span>
+      <span class="m-title">Rotación Terrestre</span>
+      <span class="m-count">7 preguntas</span>
+      <span class="m-diff diff-easy">Fácil</span>
+    </div>
+  
+    <div class="module-card" onclick="startModule(&#39;orbit&#39;)" style="--c1:#ff6b35;--c2:#f59e0b">
+      <span class="m-icon">🌞</span>
+      <span class="m-title">Órbita y Estaciones</span>
+      <span class="m-count">7 preguntas</span>
+      <span class="m-diff diff-med">Medio</span>
+    </div>
+  
+    <div class="module-card" onclick="startModule(&#39;coordinates&#39;)" style="--c1:#10b981;--c2:#059669">
+      <span class="m-icon">📍</span>
+      <span class="m-title">Coordenadas Geográficas</span>
+      <span class="m-count">7 preguntas</span>
+      <span class="m-diff diff-med">Medio</span>
+    </div>
+  </div>
+
+    <div class="divider"></div>
+    <div class="section-title">Tus medallas</div>
+    <div class="medals-row" id="medals-row">
+      <div class="medal ">
+        <span class="medal-icon" style="filter:grayscale(1);opacity:0.3">🎯</span>
+        <div>
+          <span class="medal-name">Primera sangre</span>
+          <span class="medal-desc">Primera pregunta correcta</span>
+        </div>
+      </div>
+    
+      <div class="medal ">
+        <span class="medal-icon" style="filter:grayscale(1);opacity:0.3">⭐</span>
+        <div>
+          <span class="medal-name">Perfeccionista</span>
+          <span class="medal-desc">Módulo sin errores</span>
+        </div>
+      </div>
+    
+      <div class="medal ">
+        <span class="medal-icon" style="filter:grayscale(1);opacity:0.3">🔥</span>
+        <div>
+          <span class="medal-name">En llamas</span>
+          <span class="medal-desc">Racha de 3 aciertos</span>
+        </div>
+      </div>
+    
+      <div class="medal ">
+        <span class="medal-icon" style="filter:grayscale(1);opacity:0.3">🌋</span>
+        <div>
+          <span class="medal-name">Imparable</span>
+          <span class="medal-desc">Racha de 5 aciertos</span>
+        </div>
+      </div>
+    
+      <div class="medal ">
+        <span class="medal-icon" style="filter:grayscale(1);opacity:0.3">🗺️</span>
+        <div>
+          <span class="medal-name">Explorador</span>
+          <span class="medal-desc">Completa 2 módulos</span>
+        </div>
+      </div>
+    
+      <div class="medal ">
+        <span class="medal-icon" style="filter:grayscale(1);opacity:0.3">🏆</span>
+        <div>
+          <span class="medal-name">Maestro Geo</span>
+          <span class="medal-desc">Completa todos los módulos</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div id="screen-quiz" class="screen">
+    <button class="back-btn" onclick="goHome()">← Volver</button>
+    <div class="quiz-header">
+      <div class="quiz-meta">
+        <div class="quiz-topic" id="quiz-topic-label">Módulo</div>
+        <div class="stats-bar">
+          <div class="lives-display" id="lives-display"></div>
+          <div class="stat-item">
+            <span>⚡</span><span class="stat-val" id="quiz-streak-val">0</span>
+          </div>
+          <div class="stat-item">
+            <span>🏅</span><span class="stat-val" id="quiz-pts">0</span>
+          </div>
+        </div>
+      </div>
+      <div class="quiz-meta" style="margin-bottom:8px">
+        <div class="quiz-counter" id="q-counter">1/10</div>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="question-card" id="question-card">
+      <span class="q-type-badge" id="q-badge">Opción múltiple</span>
+      <div class="q-text" id="q-text">Pregunta...</div>
+      <div class="q-hint" id="q-hint"></div>
+      <div id="q-options"></div>
+      <div class="feedback-box" id="feedback-box">
+        <div class="feedback-title" id="fb-title"></div>
+        <div class="feedback-text" id="fb-text"></div>
+      </div>
+    </div>
+
+    <div class="next-area" id="next-area" style="display:none">
+      <button class="btn btn-primary btn-full" onclick="nextQuestion()">
+        Siguiente pregunta →
+      </button>
+    </div>
+  </div>
+
+  <!-- RESULTS SCREEN -->
+  <div id="screen-results" class="screen">
+    <div class="score-hero">
+      <div class="score-ring">
+        <span class="score-num" id="final-score">0</span>
+        <span class="score-total" id="final-total">/0</span>
+      </div>
+      <div class="score-msg" id="result-msg">¡Bien hecho!</div>
+      <div class="score-sub" id="result-sub">Sigue practicando para mejorar</div>
+    </div>
+
+    <div class="score-breakdown">
+      <div class="breakdown-item">
+        <span class="bd-icon">✅</span>
+        <span class="bd-val" id="bd-correct">0</span>
+        <span class="bd-label">Correctas</span>
+      </div>
+      <div class="breakdown-item">
+        <span class="bd-icon">❌</span>
+        <span class="bd-val" id="bd-wrong">0</span>
+        <span class="bd-label">Errores</span>
+      </div>
+      <div class="breakdown-item">
+        <span class="bd-icon">🏅</span>
+        <span class="bd-val" id="bd-pts">0</span>
+        <span class="bd-label">Puntos</span>
+      </div>
+    </div>
+
+    <div id="earned-medals-section" style="display:none; margin-bottom:20px">
+      <div class="section-title">🎖️ Medallas ganadas</div>
+      <div class="medals-row" id="earned-medals"></div>
+    </div>
+
+    <div class="action-row">
+      <button class="btn btn-secondary" onclick="replayModule()">🔁 Repetir</button>
+      <button class="btn btn-primary" onclick="goHome()">🏠 Inicio</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- STREAK TOAST -->
+<div class="streak-toast" id="streak-toast">
+  🔥 <span id="streak-msg">Racha x3</span>
+</div>
+
+<script>
+// ============================================================
+// DATA: QUESTION BANK
+// ============================================================
+const MODULES = [
+  {
+    id: 'universe',
+    title: 'El Universo y el Sistema Solar',
+    icon: '🌌',
+    diff: 'easy',
+    diffLabel: 'Fácil',
+    color1: '#7c3aed', color2: '#4f46e5',
+    questions: [
+      {
+        type: 'mc',
+        text: '¿Hace cuántos años se formó el universo, aproximadamente?',
+        emoji: '💫',
+        options: ['4.600 millones de años', '13.700 millones de años', '1.000 millones de años', '6.000 millones de años'],
+        answer: 1,
+        difficulty: 1,
+        explanation: 'El universo se formó hace unos 13.700 millones de años. La Tierra, en cambio, se formó hace "solo" 4.600 millones de años.',
+        hint: 'Piensa en la diferencia entre la edad del universo y la de la Tierra.'
+      },
+      {
+        type: 'tf',
+        text: 'La Vía Láctea completa una rotación completa cada 255 millones de años.',
+        emoji: '🌀',
+        answer: true,
+        difficulty: 2,
+        explanation: 'Sí, la Vía Láctea es enorme: tarda unos 255 millones de años en dar una vuelta completa. ¡Ni un humano lo verá entero!',
+        hint: 'Recuerda lo que dice el apartado "Rotation" de los apuntes.'
+      },
+      {
+        type: 'mc',
+        text: '¿De qué está compuesto el universo?',
+        emoji: '🔭',
+        options: [
+          'Solo de planetas y estrellas',
+          'Estrellas, cuerpos celestes, materia interestelar y espacio',
+          'Galaxias y agujeros negros únicamente',
+          'Gas y polvo sin ninguna estructura sólida'
+        ],
+        answer: 1,
+        difficulty: 1,
+        explanation: 'El universo está formado por estrellas, cuerpos celestes, materia interestelar (polvo y gas) y el espacio que los separa.',
+        hint: 'Son cuatro elementos principales según los apuntes.'
+      },
+      {
+        type: 'mc',
+        text: '¿Cuántos planetas tiene nuestro sistema solar?',
+        emoji: '🪐',
+        options: ['7', '8', '9', '10'],
+        answer: 1,
+        difficulty: 1,
+        explanation: 'Desde 2006, el sistema solar tiene oficialmente 8 planetas. Plutón fue reclasificado como planeta enano por la UAI.',
+        hint: 'Pista: Plutón ya no cuenta oficialmente.'
+      },
+      {
+        type: 'tf',
+        text: 'La Luna es el único satélite natural de la Tierra.',
+        emoji: '🌙',
+        answer: true,
+        difficulty: 1,
+        explanation: '¡Correcto! La Luna es el único satélite natural de la Tierra, a diferencia de otros planetas como Júpiter, que tiene más de 90.',
+        hint: 'La pregunta es sobre la Tierra, no sobre otros planetas.'
+      },
+      {
+        type: 'mc',
+        text: '¿Por qué la Tierra parece azul vista desde el espacio?',
+        emoji: '💙',
+        options: [
+          'Por la atmósfera de nitrógeno',
+          'Por la abundancia de agua líquida que cubre la mayoría de su superficie',
+          'Por el hielo de los polos',
+          'Por la refracción de la luz solar'
+        ],
+        answer: 1,
+        difficulty: 1,
+        explanation: 'La mayoría de la superficie terrestre está cubierta de agua, lo que le da ese color azul característico. ¡Es la única con agua líquida permanente!',
+        hint: '¿Qué cubre la mayor parte de la superficie terrestre?'
+      },
+      {
+        type: 'mc',
+        text: 'La Tierra está a unos _____ millones de km del Sol.',
+        emoji: '☀️',
+        options: ['50 millones', '100 millones', '150 millones', '300 millones'],
+        answer: 2,
+        difficulty: 2,
+        explanation: 'La Tierra está a aproximadamente 150 millones de km del Sol (±). Esta distancia es la "zona habitable" que permite temperaturas moderadas.',
+        hint: 'Los apuntes mencionan el número exacto en la sección "A Unique Planet".'
+      },
+      {
+        type: 'tf',
+        text: 'La Tierra tiene forma perfectamente esférica.',
+        emoji: '🌍',
+        answer: false,
+        difficulty: 2,
+        explanation: '¡Falso! La Tierra tiene forma geoide (esferoide oblato): es ligeramente más ancha en el ecuador que en los polos. Se aplana en los polos.',
+        hint: 'Recuerda el apartado "Shape and Size of the Earth".'
+      }
+    ]
+  },
+  {
+    id: 'rotation',
+    title: 'Rotación Terrestre',
+    icon: '🔄',
+    diff: 'easy',
+    diffLabel: 'Fácil',
+    color1: '#00e5ff', color2: '#0099cc',
+    questions: [
+      {
+        type: 'mc',
+        text: '¿Cuánto tarda la Tierra en completar una rotación sobre su eje?',
+        emoji: '⏱️',
+        options: ['24 horas exactas', '23 horas, 56 minutos y 4 segundos', '25 horas', '12 horas'],
+        answer: 1,
+        difficulty: 2,
+        explanation: 'Un día solar dura ~24 horas, pero la rotación real (sidéreo) es de 23h 56m 4s. Los apuntes lo recogen correctamente.',
+        hint: 'El "día solar" y el día real tienen ligeras diferencias.'
+      },
+      {
+        type: 'tf',
+        text: 'Si la Tierra no rotara sobre su eje, la vida sería imposible en el planeta.',
+        emoji: '🌑',
+        answer: true,
+        difficulty: 1,
+        explanation: 'Sin rotación, un hemisferio estaría siempre expuesto al Sol (temperaturas extremas) y el otro en oscuridad permanente. La vida como la conocemos sería imposible.',
+        hint: 'Es la primera pregunta de los apuntes manuscritos.'
+      },
+      {
+        type: 'mc',
+        text: '¿En qué dirección rota la Tierra?',
+        emoji: '🔁',
+        options: ['De este a oeste', 'De oeste a este', 'De norte a sur', 'De sur a norte'],
+        answer: 1,
+        difficulty: 2,
+        explanation: 'La Tierra rota de oeste a este (sentido antihorario visto desde el Polo Norte). Por eso el Sol "aparece" en el este y "se pone" en el oeste.',
+        hint: 'Piensa: ¿por dónde sale el Sol?'
+      },
+      {
+        type: 'mc',
+        text: '¿Cuántas consecuencias tiene la rotación terrestre según los apuntes?',
+        emoji: '📋',
+        options: ['1', '2', '3', '4'],
+        answer: 2,
+        difficulty: 1,
+        explanation: 'La rotación terrestre tiene 3 consecuencias: alternancia día/noche, movimiento aparente del Sol y la existencia de los 24 husos horarios.',
+        hint: 'Los apuntes dicen "Earth\'s rotation has X consequences".'
+      },
+      {
+        type: 'mc',
+        text: '¿Por qué el sol se pone antes en Somalia que en España?',
+        emoji: '🌅',
+        options: [
+          'Porque Somalia tiene más horas de sol',
+          'Porque Somalia está más al este que España',
+          'Porque España tiene más nubes',
+          'Porque Somalia está más al norte'
+        ],
+        answer: 1,
+        difficulty: 1,
+        explanation: 'La luz solar viaja de este a oeste. Somalia está más al este, por lo que el Sol llega antes y también se pone antes. España, al estar más al oeste, tiene el atardecer más tarde.',
+        hint: 'Recuerda la pregunta 2 de los apuntes: Somalia vs España.'
+      },
+      {
+        type: 'mc',
+        text: '¿Qué demostró el experimento del péndulo de Foucault en 1851?',
+        emoji: '⚖️',
+        options: [
+          'Que la Tierra orbita el Sol',
+          'Que la Tierra rota sobre su propio eje',
+          'Que el universo se expande',
+          'Que los polos están inclinados'
+        ],
+        answer: 1,
+        difficulty: 2,
+        explanation: 'Jean Bernard Léon Foucault colgó un péndulo de 70m bajo la cúpula del Panteón de París. El plano de oscilación giró ~11° por hora, demostrando la rotación terrestre.',
+        hint: 'El experimento fue en el Panteón de París en 1851.'
+      },
+      {
+        type: 'tf',
+        text: 'El péndulo de Foucault completó su circunferencia en exactamente 24 horas.',
+        emoji: '🕐',
+        answer: false,
+        difficulty: 3,
+        explanation: '¡Falso! Lo completó en poco más de 32 horas en París, ya que el tiempo depende de la latitud del lugar. En el ecuador no giraría, y en los polos sí serían 24h.',
+        hint: 'Los apuntes dicen "completing the circumference in just over ___ hours".'
+      }
+    ]
+  },
+  {
+    id: 'orbit',
+    title: 'Órbita y Estaciones',
+    icon: '🌞',
+    diff: 'med',
+    diffLabel: 'Medio',
+    color1: '#ff6b35', color2: '#f59e0b',
+    questions: [
+      {
+        type: 'mc',
+        text: '¿Cuánto tarda la Tierra en completar una vuelta alrededor del Sol?',
+        emoji: '🔄',
+        options: ['360 días', '365 días y 6 horas', '366 días', '364 días exactos'],
+        answer: 1,
+        difficulty: 1,
+        explanation: 'La Tierra tarda 365 días y 6 horas en orbitar el Sol. Esas 6 horas sobrantes se acumulan y cada 4 años añadimos un día: el 29 de febrero (año bisiesto).',
+        hint: 'Por eso existen los años bisiestos.'
+      },
+      {
+        type: 'mc',
+        text: '¿Qué es el solsticio?',
+        emoji: '☀️',
+        options: [
+          'Cuando los rayos del Sol golpean perpendicularmente al Ecuador',
+          'Cuando los rayos del Sol golpean perpendicularmente a un Trópico',
+          'Cuando el día y la noche duran igual',
+          'Cuando la Tierra está más lejos del Sol'
+        ],
+        answer: 1,
+        difficulty: 2,
+        explanation: 'El solsticio ocurre cuando el Sol golpea perpendicularmente un Trópico: Trópico de Cáncer (21-23 junio) o Trópico de Capricornio (21-23 diciembre).',
+        hint: 'Hay dos trópicos: Cáncer y Capricornio.'
+      },
+      {
+        type: 'mc',
+        text: 'El 21 de junio es verano en el hemisferio norte. ¿Qué estación es en el hemisferio sur?',
+        emoji: '❄️',
+        options: ['Primavera', 'Verano también', 'Invierno', 'Otoño'],
+        answer: 2,
+        difficulty: 1,
+        explanation: 'Cuando es verano en el hemisferio norte (solsticio de junio), es invierno en el hemisferio sur. ¡Las estaciones son opuestas!',
+        hint: 'Los apuntes lo muestran claramente en la página de solsticios.'
+      },
+      {
+        type: 'mc',
+        text: '¿Qué es el equinoccio?',
+        emoji: '⚖️',
+        options: [
+          'Cuando el Sol golpea perpendicularmente al Ecuador',
+          'Cuando el Sol está más cerca de la Tierra',
+          'Cuando hay el día más largo del año',
+          'Cuando la Tierra está en el afelio'
+        ],
+        answer: 0,
+        difficulty: 2,
+        explanation: 'El equinoccio ocurre cuando los rayos solares inciden perpendicularmente sobre el Ecuador. Sucede 2 veces al año: 21-23 de marzo y 21-23 de septiembre.',
+        hint: 'Equi-noccio = igual noche: día y noche duran lo mismo.'
+      },
+      {
+        type: 'order',
+        text: 'Ordena las estaciones del año comenzando por el hemisferio norte en el solsticio de junio:',
+        emoji: '🍂',
+        items: ['Verano (Jun)', 'Otoño (Sep)', 'Invierno (Dic)', 'Primavera (Mar)'],
+        correctOrder: [0, 1, 2, 3],
+        difficulty: 2,
+        explanation: 'El ciclo de estaciones en el hemisferio norte: Verano (junio), Otoño (septiembre), Invierno (diciembre) y Primavera (marzo).',
+        hint: 'Empieza por el solsticio de verano.'
+      },
+      {
+        type: 'mc',
+        text: '¿Qué tipo de zona climática se da cuando los rayos solares llegan muy inclinados?',
+        emoji: '🥶',
+        options: ['Zona tropical', 'Zona templada', 'Zona polar/glacial', 'Zona ecuatorial'],
+        answer: 2,
+        difficulty: 2,
+        explanation: 'Los rayos muy inclinados aportan menos energía: zonas polares → temperaturas bajas. Directos = tropicales (calor), inclinados moderados = templadas.',
+        hint: 'Piensa en las 3 zonas térmicas: tropical, templada y polar.'
+      },
+      {
+        type: 'tf',
+        text: 'En los equinoccios, el día y la noche tienen la misma duración en todo el mundo.',
+        emoji: '🌓',
+        answer: true,
+        difficulty: 2,
+        explanation: '¡Correcto! En los equinoccios (marzo y septiembre), los rayos solares son perpendiculares al Ecuador y el día y la noche duran exactamente 12 horas en todo el planeta.',
+        hint: 'La palabra equi-nox significa "noche igual".'
+      }
+    ]
+  },
+  {
+    id: 'coordinates',
+    title: 'Coordenadas Geográficas',
+    icon: '📍',
+    diff: 'med',
+    diffLabel: 'Medio',
+    color1: '#10b981', color2: '#059669',
+    questions: [
+      {
+        type: 'mc',
+        text: '¿Qué dos tipos de líneas imaginarias forman las coordenadas geográficas?',
+        emoji: '🗺️',
+        options: [
+          'Meridianos y paralelos',
+          'Latitudes y altitudes',
+          'Ejes y planos',
+          'Trópicos y círculos polares'
+        ],
+        answer: 0,
+        difficulty: 1,
+        explanation: 'Las coordenadas geográficas se forman con dos tipos de líneas: paralelos (latitud) y meridianos (longitud). Juntos permiten localizar cualquier punto en la Tierra.',
+        hint: 'Son las dos líneas imaginarias básicas de la cartografía.'
+      },
+      {
+        type: 'mc',
+        text: '¿Qué mide la latitud?',
+        emoji: '📏',
+        options: [
+          'La distancia al Meridiano de Greenwich',
+          'La distancia desde cualquier punto al Ecuador',
+          'La altitud respecto al nivel del mar',
+          'La distancia al Polo Norte'
+        ],
+        answer: 1,
+        difficulty: 1,
+        explanation: 'La latitud es la distancia de cualquier punto de la Tierra al Ecuador. Puede ser Norte (N) o Sur (S), y va de 0° a 90°.',
+        hint: 'El Ecuador es la línea de referencia de latitud.'
+      },
+      {
+        type: 'mc',
+        text: '¿A qué latitud se encuentra el Trópico de Cáncer?',
+        emoji: '♋',
+        options: ['0°', '23°27\'N', '66°33\'N', '90°N'],
+        answer: 1,
+        difficulty: 2,
+        explanation: 'El Trópico de Cáncer está a 23°27\'N. Es el paralelo más al norte donde el Sol puede estar en el cénit (perpendicular), durante el solsticio de verano.',
+        hint: 'Recuerda la tabla de paralelos importantes de los apuntes.'
+      },
+      {
+        type: 'match',
+        text: 'Empareja cada paralelo con su latitud correcta:',
+        emoji: '🔗',
+        pairs: [
+          { left: 'Polo Norte', right: '90°N' },
+          { left: 'Círculo Polar Ártico', right: '66°33\'N' },
+          { left: 'Ecuador', right: '0°' },
+          { left: 'Círculo Polar Antártico', right: '66°33\'S' }
+        ],
+        difficulty: 2,
+        explanation: 'Los paralelos importantes son: Polo Norte (90°N), Círculo Polar Ártico (66°33\'N), Trópico de Cáncer (23°27\'N), Ecuador (0°), Trópico de Capricornio (23°27\'S), Círculo Polar Antártico (66°33\'S), Polo Sur (90°S).',
+        hint: 'Hay simetría entre hemisferio norte y sur.'
+      },
+      {
+        type: 'mc',
+        text: '¿Qué es la longitud?',
+        emoji: '🌐',
+        options: [
+          'La distancia al Ecuador',
+          'La distancia de cualquier punto al Meridiano de Greenwich',
+          'La altura sobre el nivel del mar',
+          'El ángulo entre el eje terrestre y el plano orbital'
+        ],
+        answer: 1,
+        difficulty: 1,
+        explanation: 'La longitud es la distancia de cualquier punto al Meridiano de Greenwich (0°). Puede ser Este (E) u Oeste (W), y va de 0° a 180°.',
+        hint: 'El Meridiano de Greenwich es la referencia de longitud (0°).'
+      },
+      {
+        type: 'tf',
+        text: 'Los meridianos son semicírculos que van de un polo a otro.',
+        emoji: '🔵',
+        answer: true,
+        difficulty: 1,
+        explanation: 'Correcto. Los meridianos son semicírulos que van del Polo Norte al Polo Sur. El meridiano principal es el de Greenwich (0°).',
+        hint: 'A diferencia de los paralelos, que son círculos completos.'
+      },
+      {
+        type: 'mc',
+        text: 'Si quisieras llamar a un amigo en Japón a las 16:00 hora española, ¿a qué hora sería allí (Japón está ~8 horas por delante)?',
+        emoji: '📞',
+        options: ['08:00', '12:00', '00:00', '16:00'],
+        answer: 2,
+        difficulty: 3,
+        explanation: 'A las 16:00 en España + 8 horas = medianoche (00:00) en Japón. ¡Definitivamente no sería buena idea llamar! Esto se relaciona con los husos horarios, consecuencia de la rotación terrestre.',
+        hint: 'Es la pregunta 7 de los apuntes: la llamada a Japón a las 4pm.'
+      }
+    ]
+  }
+];
+
+const MEDALS = [
+  { id: 'first_blood', icon: '🎯', name: 'Primera sangre', desc: 'Primera pregunta correcta', condition: (s) => s.totalCorrect >= 1 },
+  { id: 'perfectionist', icon: '⭐', name: 'Perfeccionista', desc: 'Módulo sin errores', condition: (s) => s.wrong === 0 && s.correct >= 5 },
+  { id: 'streak_3', icon: '🔥', name: 'En llamas', desc: 'Racha de 3 aciertos', condition: (s) => s.maxStreak >= 3 },
+  { id: 'streak_5', icon: '🌋', name: 'Imparable', desc: 'Racha de 5 aciertos', condition: (s) => s.maxStreak >= 5 },
+  { id: 'explorer', icon: '🗺️', name: 'Explorador', desc: 'Completa 2 módulos', condition: (s) => s.modulesCompleted >= 2 },
+  { id: 'master', icon: '🏆', name: 'Maestro Geo', desc: 'Completa todos los módulos', condition: (s) => s.modulesCompleted >= 4 },
+];
+
+// ============================================================
+// STATE
+// ============================================================
+let state = {
+  totalPoints: 0,
+  streak: 0,
+  maxStreak: 0,
+  totalCorrect: 0,
+  modulesCompleted: 0,
+  earnedMedals: [],
+  currentModule: null,
+  questions: [],
+  currentQ: 0,
+  lives: 3,
+  sessionCorrect: 0,
+  sessionWrong: 0,
+  sessionPoints: 0,
+  sessionMaxStreak: 0,
+  answered: false,
+  // order question state
+  orderItems: [],
+  // match question state
+  matchSelected: null,
+  matchPairs: [],
+  matchMatched: []
+};
+
+// Load from localStorage
+function loadState() {
+  try {
+    const saved = localStorage.getItem('geodebate_state');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      state.totalPoints = parsed.totalPoints || 0;
+      state.streak = parsed.streak || 0;
+      state.maxStreak = parsed.maxStreak || 0;
+      state.totalCorrect = parsed.totalCorrect || 0;
+      state.modulesCompleted = parsed.modulesCompleted || 0;
+      state.earnedMedals = parsed.earnedMedals || [];
+    }
+  } catch(e) {}
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('geodebate_state', JSON.stringify({
+      totalPoints: state.totalPoints,
+      streak: state.streak,
+      maxStreak: state.maxStreak,
+      totalCorrect: state.totalCorrect,
+      modulesCompleted: state.modulesCompleted,
+      earnedMedals: state.earnedMedals
+    }));
+  } catch(e) {}
+}
+
+// ============================================================
+// STARS
+// ============================================================
+function createStars() {
+  const container = document.getElementById('stars');
+  for (let i = 0; i < 80; i++) {
+    const star = document.createElement('div');
+    star.className = 'star';
+    const size = Math.random() * 2.5 + 0.5;
+    star.style.cssText = `
+      width:${size}px; height:${size}px;
+      top:${Math.random()*100}%; left:${Math.random()*100}%;
+      --d:${(Math.random()*3+1).toFixed(1)}s;
+      animation-delay:${(Math.random()*3).toFixed(1)}s;
+    `;
+    container.appendChild(star);
+  }
+}
+
+// ============================================================
+// SCREEN NAVIGATION
+// ============================================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+}
+
+function goHome() {
+  updateHomeUI();
+  showScreen('home');
+}
+
+// ============================================================
+// HOME UI
+// ============================================================
+function updateHomeUI() {
+  document.getElementById('home-streak').textContent = state.streak;
+  document.getElementById('home-total-pts').textContent = state.totalPoints;
+  renderModuleGrid();
+  renderMedals();
+}
+
+function renderModuleGrid() {
+  const grid = document.getElementById('module-grid');
+  grid.innerHTML = MODULES.map(m => `
+    <div class="module-card" onclick="startModule('${m.id}')"
+         style="--c1:${m.color1};--c2:${m.color2}">
+      <span class="m-icon">${m.icon}</span>
+      <span class="m-title">${m.title}</span>
+      <span class="m-count">${m.questions.length} preguntas</span>
+      <span class="m-diff diff-${m.diff}">${m.diffLabel}</span>
+    </div>
+  `).join('');
+}
+
+function renderMedals() {
+  const container = document.getElementById('medals-row');
+  container.innerHTML = MEDALS.map(medal => {
+    const earned = state.earnedMedals.includes(medal.id);
+    return `
+      <div class="medal ${earned ? 'earned' : ''}">
+        <span class="medal-icon" style="${earned ? '' : 'filter:grayscale(1);opacity:0.3'}">${medal.icon}</span>
+        <div>
+          <span class="medal-name">${medal.name}</span>
+          <span class="medal-desc">${medal.desc}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ============================================================
+// MODULE START
+// ============================================================
+function startModule(moduleId) {
+  const mod = MODULES.find(m => m.id === moduleId);
+  if (!mod) return;
+  state.currentModule = mod;
+  state.questions = shuffle([...mod.questions]);
+  state.currentQ = 0;
+  state.lives = 3;
+  state.sessionCorrect = 0;
+  state.sessionWrong = 0;
+  state.sessionPoints = 0;
+  state.sessionMaxStreak = 0;
+  state.answered = false;
+
+  document.getElementById('quiz-topic-label').textContent = mod.title;
+  showScreen('quiz');
+  renderQuestion();
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// ============================================================
+// RENDER QUESTION
+// ============================================================
+function renderQuestion() {
+  const q = state.questions[state.currentQ];
+  const total = state.questions.length;
+  const idx = state.currentQ + 1;
+
+  state.answered = false;
+  document.getElementById('next-area').style.display = 'none';
+  document.getElementById('feedback-box').style.display = 'none';
+  document.getElementById('feedback-box').className = 'feedback-box';
+
+  // Progress
+  document.getElementById('q-counter').textContent = `${idx}/${total}`;
+  document.getElementById('progress-fill').style.width = `${(idx - 1) / total * 100}%`;
+
+  // Lives
+  let livesHtml = '';
+  for (let i = 0; i < 3; i++) livesHtml += `<span class="life ${i >= state.lives ? 'lost' : ''}">❤️</span>`;
+  document.getElementById('lives-display').innerHTML = livesHtml;
+
+  // Points
+  document.getElementById('quiz-pts').textContent = state.sessionPoints;
+  document.getElementById('quiz-streak-val').textContent = state.streak;
+
+  // Question text
+  const emojiEl = q.emoji ? `<span class="q-emoji">${q.emoji}</span>` : '';
+  document.getElementById('q-text').innerHTML = emojiEl + q.text;
+  document.getElementById('q-hint').textContent = q.hint ? `💡 ${q.hint}` : '';
+
+  // Badge
+  const badges = { mc: ['badge-mc', 'Opción múltiple'], tf: ['badge-tf', 'Verdadero / Falso'], match: ['badge-match', 'Emparejar'], order: ['badge-order', 'Ordenar'], short: ['badge-short', 'Respuesta corta'] };
+  const [cls, label] = badges[q.type] || ['badge-mc', 'Pregunta'];
+  const badge = document.getElementById('q-badge');
+  badge.className = `q-type-badge ${cls}`;
+  badge.textContent = label;
+
+  // Options area
+  const optEl = document.getElementById('q-options');
+  optEl.innerHTML = '';
+
+  if (q.type === 'mc') renderMC(q, optEl);
+  else if (q.type === 'tf') renderTF(q, optEl);
+  else if (q.type === 'match') renderMatch(q, optEl);
+  else if (q.type === 'order') renderOrder(q, optEl);
+  else if (q.type === 'short') renderShort(q, optEl);
+
+  // Scroll top
+  document.getElementById('screen-quiz').scrollTop = 0;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Multiple choice
+function renderMC(q, container) {
+  const letters = ['A', 'B', 'C', 'D'];
+  // shuffle options but track correct
+  const indices = q.options.map((_, i) => i);
+  const shuffled = shuffle([...indices]);
+  const newCorrect = shuffled.indexOf(q.answer);
+
+  container.innerHTML = `<div class="options-grid">${
+    shuffled.map((origIdx, i) => `
+      <button class="option-btn" onclick="checkMC(this, ${i}, ${newCorrect})">
+        <span class="option-letter">${letters[i]}</span>
+        ${q.options[origIdx]}
+      </button>
+    `).join('')
+  }</div>`;
+}
+
+function checkMC(btn, chosen, correct) {
+  if (state.answered) return;
+  state.answered = true;
+  const btns = document.querySelectorAll('.option-btn');
+  btns.forEach(b => b.disabled = true);
+  if (chosen === correct) {
+    btn.classList.add('correct');
+    btn.classList.add('animate-bounce');
+    onCorrect();
+  } else {
+    btn.classList.add('wrong');
+    btn.classList.add('animate-shake');
+    btns[correct].classList.add('correct');
+    onWrong();
+  }
+  showFeedback(chosen === correct);
+  document.getElementById('next-area').style.display = 'block';
+}
+
+// True / False
+function renderTF(q, container) {
+  container.innerHTML = `
+    <div class="tf-grid">
+      <button class="tf-btn true-btn" onclick="checkTF(this, true, ${q.answer})">✅ Verdadero</button>
+      <button class="tf-btn false-btn" onclick="checkTF(this, false, ${q.answer})">❌ Falso</button>
+    </div>
+  `;
+}
+
+function checkTF(btn, chosen, correct) {
+  if (state.answered) return;
+  state.answered = true;
+  document.querySelectorAll('.tf-btn').forEach(b => b.disabled = true);
+  if (chosen === correct) {
+    btn.classList.add('correct');
+    onCorrect();
+  } else {
+    btn.classList.add('wrong');
+    const sibling = btn.parentElement.querySelector(correct ? '.true-btn' : '.false-btn');
+    if (sibling) sibling.classList.add('correct');
+    onWrong();
+  }
+  showFeedback(chosen === correct);
+  document.getElementById('next-area').style.display = 'block';
+}
+
+// Match
+function renderMatch(q, container) {
+  state.matchSelected = null;
+  state.matchMatched = [];
+  const lefts = q.pairs.map((p, i) => ({ text: p.left, idx: i }));
+  const rights = shuffle(q.pairs.map((p, i) => ({ text: p.right, idx: i })));
+
+  container.innerHTML = `
+    <div class="match-container">
+      <div class="match-col" id="match-left">
+        ${lefts.map((l, i) => `
+          <div class="match-item" data-side="left" data-idx="${l.idx}" onclick="selectMatch(this, 'left', ${l.idx})">${l.text}</div>
+        `).join('')}
+      </div>
+      <div class="match-col" id="match-right">
+        ${rights.map((r, i) => `
+          <div class="match-item" data-side="right" data-idx="${r.idx}" onclick="selectMatch(this, 'right', ${r.idx})">${r.text}</div>
+        `).join('')}
+      </div>
+    </div>
+    <div style="margin-top:12px; font-size:0.8rem; color:var(--text-dim)">Toca un elemento de cada columna para emparejarlos</div>
+  `;
+}
+
+function selectMatch(el, side, idx) {
+  if (el.classList.contains('matched') || el.classList.contains('wrong-match')) return;
+  if (!state.matchSelected) {
+    document.querySelectorAll('.match-item.selected').forEach(e => e.classList.remove('selected'));
+    el.classList.add('selected');
+    state.matchSelected = { el, side, idx };
+  } else {
+    const prev = state.matchSelected;
+    if (prev.side === side) {
+      prev.el.classList.remove('selected');
+      el.classList.add('selected');
+      state.matchSelected = { el, side, idx };
+      return;
+    }
+    // Check if matching
+    el.classList.add('selected');
+    if (prev.idx === idx) {
+      // Correct match
+      prev.el.classList.remove('selected'); prev.el.classList.add('matched');
+      el.classList.remove('selected'); el.classList.add('matched');
+      state.matchMatched.push(idx);
+
+      const q = state.questions[state.currentQ];
+      if (state.matchMatched.length === q.pairs.length) {
+        onCorrect();
+        showFeedback(true);
+        document.getElementById('next-area').style.display = 'block';
+        state.answered = true;
+      }
+    } else {
+      prev.el.classList.remove('selected'); prev.el.classList.add('wrong-match');
+      el.classList.remove('selected'); el.classList.add('wrong-match');
+      setTimeout(() => {
+        prev.el.classList.remove('wrong-match');
+        el.classList.remove('wrong-match');
+      }, 600);
+    }
+    state.matchSelected = null;
+  }
+}
+
+// Order
+function renderOrder(q, container) {
+  state.orderItems = shuffle([...q.items.map((text, i) => ({ text, origIdx: i }))]);
+  container.innerHTML = `
+    <div class="order-list" id="order-list">
+      ${state.orderItems.map((item, i) => `
+        <div class="order-item" draggable="true" data-pos="${i}" ondragstart="dragStart(event)" ondragover="dragOver(event)" ondrop="dropItem(event)">
+          <span class="order-handle">⠿</span>
+          ${item.text}
+        </div>
+      `).join('')}
+    </div>
+    <button class="btn btn-secondary btn-full order-check-btn" onclick="checkOrder()">✅ Verificar orden</button>
+  `;
+  // Touch drag support via click-swap
+  setupTouchOrder();
+}
+
+let dragSrc = null;
+function dragStart(e) { dragSrc = e.currentTarget; e.currentTarget.classList.add('dragging'); }
+function dragOver(e) { e.preventDefault(); }
+function dropItem(e) {
+  e.preventDefault();
+  const target = e.currentTarget;
+  if (dragSrc && dragSrc !== target) {
+    const list = document.getElementById('order-list');
+    const items = [...list.children];
+    const srcIdx = items.indexOf(dragSrc);
+    const tgtIdx = items.indexOf(target);
+    if (srcIdx < tgtIdx) list.insertBefore(dragSrc, target.nextSibling);
+    else list.insertBefore(dragSrc, target);
+    // Update state.orderItems
+    const moved = state.orderItems.splice(srcIdx, 1)[0];
+    state.orderItems.splice(tgtIdx, 0, moved);
+  }
+  dragSrc.classList.remove('dragging');
+  dragSrc = null;
+}
+
+function setupTouchOrder() {
+  let selected = null;
+  document.querySelectorAll('.order-item').forEach(item => {
+    item.addEventListener('click', () => {
+      if (!selected) {
+        selected = item;
+        item.style.border = '2px solid var(--accent)';
+      } else if (selected !== item) {
+        // Swap
+        const list = document.getElementById('order-list');
+        const items = [...list.children];
+        const srcIdx = items.indexOf(selected);
+        const tgtIdx = items.indexOf(item);
+        const moved = state.orderItems.splice(srcIdx, 1)[0];
+        state.orderItems.splice(tgtIdx, 0, moved);
+        // Swap DOM
+        if (srcIdx < tgtIdx) list.insertBefore(selected, item.nextSibling);
+        else list.insertBefore(selected, item);
+        selected.style.border = '';
+        selected = null;
+      }
+    });
+  });
+}
+
+function checkOrder() {
+  if (state.answered) return;
+  const q = state.questions[state.currentQ];
+  const correct = q.correctOrder; // e.g. [0,1,2,3]
+  const current = state.orderItems.map(i => i.origIdx);
+  const isCorrect = correct.every((v, i) => v === current[i]);
+  state.answered = true;
+  if (isCorrect) onCorrect();
+  else onWrong();
+  showFeedback(isCorrect);
+  document.getElementById('next-area').style.display = 'block';
+  document.querySelector('.order-check-btn').disabled = true;
+}
+
+// Short answer (simplified)
+function renderShort(q, container) {
+  container.innerHTML = `
+    <input type="text" class="short-input" id="short-input" placeholder="Escribe tu respuesta..." />
+    <button class="btn btn-secondary btn-full short-submit" onclick="checkShort()">Comprobar →</button>
+  `;
+  document.getElementById('short-input').addEventListener('keydown', e => { if (e.key === 'Enter') checkShort(); });
+}
+
+function checkShort() {
+  if (state.answered) return;
+  const q = state.questions[state.currentQ];
+  const input = document.getElementById('short-input').value.trim().toLowerCase();
+  const correct = String(q.answer).toLowerCase();
+  const isCorrect = input === correct || (q.aliases && q.aliases.some(a => a.toLowerCase() === input));
+  state.answered = true;
+  document.getElementById('short-input').disabled = true;
+  document.querySelector('.short-submit').disabled = true;
+  if (isCorrect) onCorrect();
+  else onWrong();
+  showFeedback(isCorrect);
+  document.getElementById('next-area').style.display = 'block';
+}
+
+// ============================================================
+// FEEDBACK
+// ============================================================
+function showFeedback(correct) {
+  const q = state.questions[state.currentQ];
+  const box = document.getElementById('feedback-box');
+  const title = document.getElementById('fb-title');
+  const text = document.getElementById('fb-text');
+
+  const correctMsgs = ['¡Excelente! 🎯', '¡Correcto! 🌟', '¡Eso es! ⚡', '¡Perfecto! 🏆', '¡Muy bien! 🔥'];
+  const wrongMsgs = ['No era esa... 🤔', 'Casi, pero no 😅', 'Sigue intentando 💪', '¡La próxima la clavas! 🎯'];
+
+  if (correct) {
+    box.className = 'feedback-box correct-fb';
+    title.textContent = correctMsgs[Math.floor(Math.random() * correctMsgs.length)];
+  } else {
+    box.className = 'feedback-box wrong-fb';
+    title.textContent = wrongMsgs[Math.floor(Math.random() * wrongMsgs.length)];
+  }
+  text.textContent = q.explanation;
+  box.style.display = 'block';
+}
+
+// ============================================================
+// SCORING
+// ============================================================
+function onCorrect() {
+  state.streak++;
+  state.sessionCorrect++;
+  state.totalCorrect++;
+  if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+  if (state.streak > state.sessionMaxStreak) state.sessionMaxStreak = state.streak;
+
+  const q = state.questions[state.currentQ];
+  const base = (q.difficulty || 1) * 10;
+  const bonus = state.streak >= 3 ? Math.floor(state.streak * 5) : 0;
+  const pts = base + bonus;
+  state.sessionPoints += pts;
+  state.totalPoints += pts;
+  document.getElementById('quiz-pts').textContent = state.sessionPoints;
+  document.getElementById('quiz-streak-val').textContent = state.streak;
+
+  if (state.streak >= 3) showStreakToast();
+  saveState();
+}
+
+function onWrong() {
+  state.streak = 0;
+  state.sessionWrong++;
+  state.lives = Math.max(0, state.lives - 1);
+  document.getElementById('quiz-streak-val').textContent = 0;
+
+  // Update lives
+  let livesHtml = '';
+  for (let i = 0; i < 3; i++) livesHtml += `<span class="life ${i >= state.lives ? 'lost' : ''}">❤️</span>`;
+  document.getElementById('lives-display').innerHTML = livesHtml;
+  saveState();
+}
+
+function showStreakToast() {
+  const toast = document.getElementById('streak-toast');
+  document.getElementById('streak-msg').textContent = `¡Racha ×${state.streak}! +${state.streak * 5} pts`;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+// ============================================================
+// NEXT QUESTION / END
+// ============================================================
+function nextQuestion() {
+  state.currentQ++;
+  if (state.currentQ >= state.questions.length || state.lives === 0) {
+    endModule();
+  } else {
+    renderQuestion();
+  }
+}
+
+function endModule() {
+  state.modulesCompleted++;
+  saveState();
+
+  // Check medals
+  const newMedals = [];
+  MEDALS.forEach(medal => {
+    if (!state.earnedMedals.includes(medal.id)) {
+      if (medal.condition({
+        totalCorrect: state.totalCorrect,
+        correct: state.sessionCorrect,
+        wrong: state.sessionWrong,
+        maxStreak: state.sessionMaxStreak,
+        modulesCompleted: state.modulesCompleted
+      })) {
+        state.earnedMedals.push(medal.id);
+        newMedals.push(medal);
+      }
+    }
+  });
+  saveState();
+
+  // Results screen
+  const total = state.questions.length;
+  const pct = Math.round(state.sessionCorrect / total * 100);
+
+  document.getElementById('final-score').textContent = state.sessionCorrect;
+  document.getElementById('final-total').textContent = `/${total}`;
+  document.getElementById('bd-correct').textContent = state.sessionCorrect;
+  document.getElementById('bd-wrong').textContent = state.sessionWrong;
+  document.getElementById('bd-pts').textContent = state.sessionPoints;
+
+  let msg, sub;
+  if (pct === 100) { msg = '¡Perfecto, crack! 🏆'; sub = 'Dominas este tema como un geógrafo pro.'; }
+  else if (pct >= 80) { msg = '¡Muy buena nota! 🌟'; sub = 'Estás muy cerca del dominio total.'; }
+  else if (pct >= 60) { msg = 'Buen trabajo 💪'; sub = 'Sigue repasando para llegar al 100%.'; }
+  else if (pct >= 40) { msg = 'Puedes mejorar 📚'; sub = 'Repasa los apuntes y vuelve a intentarlo.'; }
+  else { msg = 'Hay que estudiar más 😅'; sub = 'Los apuntes son tus mejores amigos. ¡Ánimo!'; }
+
+  document.getElementById('result-msg').textContent = msg;
+  document.getElementById('result-sub').textContent = sub;
+
+  if (newMedals.length > 0) {
+    document.getElementById('earned-medals-section').style.display = 'block';
+    document.getElementById('earned-medals').innerHTML = newMedals.map(m => `
+      <div class="medal earned">
+        <span class="medal-icon">${m.icon}</span>
+        <div>
+          <span class="medal-name">${m.name}</span>
+          <span class="medal-desc">${m.desc}</span>
+        </div>
+      </div>
+    `).join('');
+  } else {
+    document.getElementById('earned-medals-section').style.display = 'none';
+  }
+
+  showScreen('results');
+}
+
+function replayModule() {
+  if (state.currentModule) startModule(state.currentModule.id);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+document.addEventListener('DOMContentLoaded', () => {
+  createStars();
+  loadState();
+  updateHomeUI();
+});
+</script>
+
+
+</body></html>
